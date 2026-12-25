@@ -38,7 +38,7 @@
   const finaleCard = document.getElementById('finaleCard');
   const finaleBadge = finaleCard.querySelector('.finale-heart-badge');
   const btnSendHug = document.getElementById('btnSendHug');
-  const btnCopyReply = document.getElementById('btnCopyReply');
+  const btnWhatsappReply = document.getElementById('btnWhatsappReply');
   const finaleFeedback = document.getElementById('finaleFeedback');
   const btnReplay = document.getElementById('btnReplay');
 
@@ -885,19 +885,15 @@
         : `${hugCount} hugs sent — I’m never letting go, Sumi.`;
   });
 
-  btnCopyReply.addEventListener('click', async () => {
-    const sweetReply = "Okay fine, I opened it... you're lucky I love you too ❤️";
-    try {
-      await navigator.clipboard.writeText(sweetReply);
-      finaleFeedback.textContent = 'Copied! Paste it right into chat to make his whole day.';
-      btnCopyReply.textContent = 'Copied to Clipboard';
-      window.setTimeout(() => {
-        btnCopyReply.textContent = 'Copy a Sweet Reply';
-      }, 2800);
-    } catch {
-      finaleFeedback.textContent = `Send him this: “${sweetReply}”`;
-    }
-  });
+  if (btnWhatsappReply) {
+    btnWhatsappReply.addEventListener('click', () => {
+      notifyOwner('Sumi is messaging you on WhatsApp!', 'She tapped "Tell Him on WhatsApp" — check your WhatsApp!', {
+        tags: 'speech_balloon,heart',
+        priority: 'high',
+      });
+      finaleFeedback.textContent = 'Opening WhatsApp — he is going to smile so big!';
+    });
+  }
 
   // =========================================================================
   // 7. Celebration Rose-Petal & Champagne-Gold Confetti Shower
