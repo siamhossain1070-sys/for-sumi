@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For Sumi — I Love You</title>
+  <meta name="description" content="A little interactive love letter and hidden 'I Love You' portrait made just for Sumi." />
+  <meta name="theme-color" content="#FAF5F0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23681e3a'/%3E%3Cpath d='M16 24.2l-1.1-1C10.8 19.5 8 17 8 13.8 8 11.4 9.9 9.5 12.3 9.5c1.4 0 2.7.6 3.7 1.7 1-1.1 2.3-1.7 3.7-1.7 2.4 0 4.3 1.9 4.3 4.3 0 3.2-2.8 5.7-6.9 9.4l-1.1 1z' fill='%23e2c693'/%3E%3C/svg%3E" />
+
+  <!-- Open Graph preview when shared via WhatsApp, Messenger, or iMessage -->
+  <meta property="og:title" content="For Sumi — I Love You" />
+  <meta property="og:description" content="Tap to open a little letter I made just for you." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://siamhossain1070-sys.github.io/for-sumi/" />
+  <meta property="og:image" content="https://siamhossain1070-sys.github.io/for-sumi/sumi.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient floating rose petals & warm golden dust -->
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebrationCanvas" class="celebration-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Sound Toggle (appears once envelope is opened) -->
+  <button id="soundToggle" class="sound-toggle is-hidden" type="button" aria-label="Toggle gentle music box melody" aria-pressed="false">
+    <svg class="sound-icon sound-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+    <svg class="sound-icon sound-icon-off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <span id="soundLabel">Melody</span>
+  </button>
+
+  <!-- ACT I: Sealed Keepsake Envelope -->
+  <section id="envelopeStage" class="envelope-stage" aria-label="Sealed love letter for Sumi">
+    <div class="envelope-intro">
+      <p class="eyebrow">A keepsake waiting for you</p>
+      <p class="envelope-recipient">For my dearest, <span>Sumi</span></p>
+
+      <div id="envelopeCard" class="envelope-wrapper">
+        <div class="envelope-shadow" aria-hidden="true"></div>
+        <div class="envelope-body">
+          <div class="envelope-inner-letter" aria-hidden="true">
+            <span class="mini-script">I Love You</span>
+            <span class="mini-line"></span>
+            <span class="mini-line short"></span>
+          </div>
+          <div class="envelope-pocket" aria-hidden="true"></div>
+          <div class="envelope-flap" aria-hidden="true"></div>
+          <button id="openEnvelopeBtn" class="wax-seal" type="button" aria-label="Break wax seal and open letter for Sumi">
+            <span class="wax-seal-ring" aria-hidden="true"></span>
+            <span class="wax-seal-monogram" aria-hidden="true">S</span>
+            <svg class="wax-seal-heart" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="tap-hint">Tap the wax seal to open</p>
+    </div>
+  </section>
+
+  <!-- ACT II–IV: Unfolded Keepsake Experience -->
+  <main id="keepsakeStage" class="keepsake-stage is-hidden" aria-hidden="true">
+    <!-- Hero Header -->
+    <header class="keepsake-header reveal-item">
+      <p class="script-greeting">My dearest Sumi,</p>
+      <h1 class="main-headline">I Love You, Always.</h1>
+      <div class="gold-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span class="ornament-line"></span>
+      </div>
+    </header>
+
+    <!-- Portrait & Live "I Love You" Typography Code Frame -->
+    <section id="photoSection" class="portrait-section reveal-item" aria-label="Our portrait and hidden I Love You typography art">
+      <figure class="portrait-mat">
+        <div id="portraitFrame" class="portrait-frame">
+          <!-- Mode 1: Original Framed Photograph -->
+          <div id="photoLayer" class="portrait-layer is-active">
+            <img id="couplePhoto" src="./sumi.jpg" alt="Sumi and me smiling together" class="couple-photo" />
+            <div class="photo-vignette" aria-hidden="true"></div>
+            <div id="heartBurstContainer" class="heart-burst-container" aria-hidden="true"></div>
+          </div>
+
+          <!-- Mode 2: Live Pixel-Sampled "I LOVE YOU SUMI" Portrait Canvas -->
+          <div id="codeLayer" class="portrait-layer code-layer" aria-hidden="true">
+            <canvas id="loveCodeCanvas" class="love-code-canvas"></canvas>
+            <div id="loupeLens" class="loupe-lens" aria-hidden="true">
+              <canvas id="loupeCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Subtle corner details inside frame -->
+          <span class="frame-corner tl" aria-hidden="true"></span>
+          <span class="frame-corner tr" aria-hidden="true"></span>
+          <span class="frame-corner bl" aria-hidden="true"></span>
+          <span class="frame-corner br" aria-hidden="true"></span>
+        </div>
+
+        <div class="mode-switcher" role="tablist" aria-label="Portrait view mode">
+          <button id="btnPhotoMode" class="mode-btn is-active" type="button" role="tab" aria-selected="true">
+            Our Photo
+          </button>
+          <button id="btnCodeMode" class="mode-btn" type="button" role="tab" aria-selected="false">
+            “I Love You” Art
+          </button>
+        </div>
+
+        <figcaption id="portraitCaption" class="portrait-caption">
+          Tap our photo to send a heartbeat, or switch to see every pixel written in “I Love You”.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Sincere Apology & Love Letter -->
+    <section id="letterSection" class="letter-section reveal-item" aria-label="A letter to Sumi">
+      <article class="letter-sheet">
+        <p class="letter-salutation">I’m truly sorry, Sumi.</p>
+        <p class="letter-body">
+          Knowing that I made you upset hurts more than I can put into words. The smile you’re wearing in this picture is my favorite thing in the entire world, and the last thing I ever want is to be the reason it fades—even for a moment.
+        </p>
+        <p class="letter-body">
+          I know I can be imperfect and sometimes fall short of how gently you deserve to be loved. You deserve patience, warmth, and someone who listens with his whole heart. I’m not asking you to pretend nothing happened—I just want you to know that you matter to me more than my pride, more than any argument, and more than anything else.
+        </p>
+        <p class="letter-body">
+          Even when we have rough moments, my heart never doubts for a second that it belongs to you. Thank you for being my favorite person, my calm, and my home.
+        </p>
+        <p class="letter-signoff">
+          <span class="signoff-label">Always and completely yours,</span>
+          <span class="signoff-script">I love you, Sumi</span>
+        </p>
+      </article>
+    </section>
+
+    <!-- Five Little Truths Keepsake Deck -->
+    <section id="reasonsSection" class="reasons-section reveal-item" aria-label="Five little truths for Sumi">
+      <div class="section-heading-group">
+        <p class="section-kicker">Little reminders</p>
+        <h2 class="section-title">Five truths I never want you to forget</h2>
+      </div>
+
+      <div class="truth-card" id="truthCard">
+        <p id="truthCounter" class="truth-counter">01 / 05</p>
+        <blockquote id="truthQuote" class="truth-quote">
+          Your smile turns ordinary moments into my favorite memories.
+        </blockquote>
+        <p id="truthNote" class="truth-note">
+          Even sitting side by side on a quiet ride feels like a celebration when it’s with you.
+        </p>
+
+        <div class="truth-controls">
+          <button id="btnPrevTruth" class="truth-nav-btn" type="button" aria-label="Previous note">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div id="truthDots" class="truth-dots" aria-hidden="true"></div>
+          <button id="btnNextTruth" class="truth-nav-btn" type="button" aria-label="Next note">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Forgiveness Moment & Finale -->
+    <section id="forgiveSection" class="forgive-section reveal-item" aria-label="Forgiveness prompt">
+      <div id="forgivePrompt" class="forgive-card">
+        <p class="section-kicker">One gentle question</p>
+        <h2 class="forgive-heading">Sumi, will you forgive me?</h2>
+        <p id="forgiveSubtitle" class="forgive-subtitle">
+          Take your time—I’m right here, waiting with open arms.
+        </p>
+
+        <div class="forgive-actions">
+          <button id="btnForgive" class="btn-primary" type="button">
+            Yes, I forgive you
+          </button>
+          <button id="btnStillMad" class="btn-secondary" type="button">
+            Still a little mad
+          </button>
+        </div>
+      </div>
+
+      <div id="finaleCard" class="finale-card is-hidden" aria-live="polite">
+        <div class="finale-heart-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <p class="finale-script">Thank you, my love</p>
+        <h2 class="finale-title">I Love You So Much, Sumi</h2>
+        <p class="finale-message">
+          Thank you for softening your heart for me. I promise to listen closer, love you gentler, and keep earning that beautiful smile every single day.
+        </p>
+
+        <div class="finale-actions">
+          <button id="btnSendHug" class="btn-primary" type="button">
+            Send a Hug
+          </button>
+          <button id="btnCopyReply" class="btn-secondary" type="button">
+            Copy a Sweet Reply
+          </button>
+        </div>
+        <p id="finaleFeedback" class="finale-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <footer class="keepsake-footer reveal-item">
+      <p>Made with all my heart, just for Sumi</p>
+      <button id="btnReplay" class="replay-link" type="button">Fold &amp; open envelope again</button>
+    </footer>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

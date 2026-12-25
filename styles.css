@@ -1,0 +1,1139 @@
+/* ==========================================================================
+   For Sumi — Heirloom Keepsake Stationery Design System
+   Palette extracted from their photograph:
+   Deep Burgundy Velvet (#5B1932), Burnished Champagne Gold (#C49A58),
+   Dusty Rose (#C97A84), Warm Silk Ivory (#FAF5F0)
+   ========================================================================== */
+
+:root {
+  --bg-ivory: #faf5f0;
+  --bg-blush: #f5ebe4;
+  --surface-paper: #fffdf9;
+  --surface-tint: #f8efe9;
+
+  --wine-deep: #4e152b;
+  --wine: #681e3a;
+  --wine-soft: #873252;
+
+  --gold: #bd924f;
+  --gold-light: #e2c693;
+  --gold-pale: #f2e4c9;
+
+  --rose: #cf858f;
+  --rose-soft: #f2d8dc;
+
+  --ink-primary: #2d161f;
+  --ink-secondary: #5d3e49;
+  --ink-muted: #8a6c75;
+
+  --border-subtle: rgba(104, 30, 58, 0.12);
+  --border-gold: rgba(189, 146, 79, 0.35);
+
+  --shadow-soft: 0 14px 40px -16px rgba(78, 21, 43, 0.16), 0 4px 12px -4px rgba(78, 21, 43, 0.06);
+  --shadow-frame: 0 24px 60px -22px rgba(60, 16, 33, 0.24), 0 6px 18px -6px rgba(60, 16, 33, 0.1);
+  --shadow-seal: 0 8px 20px rgba(78, 21, 43, 0.35), inset 0 2px 5px rgba(255, 240, 215, 0.45);
+
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, #fffaf5 0%, var(--bg-ivory) 55%, var(--bg-blush) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Subtle cotton-paper grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.28;
+  background-image: radial-gradient(rgba(104, 30, 58, 0.06) 0.6px, transparent 0.6px);
+  background-size: 22px 22px;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Ambient & Celebration Canvases */
+.ambient-canvas,
+.celebration-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ambient-canvas {
+  z-index: 1;
+}
+
+.celebration-canvas {
+  z-index: 50;
+}
+
+/* Sound Toggle Pill */
+.sound-toggle {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 253, 249, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--wine);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -8px rgba(78, 21, 43, 0.22);
+  transition: transform 0.25s var(--ease-silk), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.sound-toggle:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.sound-toggle .sound-icon-off {
+  display: none;
+}
+
+.sound-toggle.is-muted .sound-icon-on {
+  display: none;
+}
+
+.sound-toggle.is-muted .sound-icon-off {
+  display: block;
+}
+
+/* ==========================================================================
+   ACT I — Sealed Keepsake Envelope
+   ========================================================================== */
+
+.envelope-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  transition: opacity 0.75s var(--ease-silk), transform 0.75s var(--ease-silk);
+}
+
+.envelope-stage.is-exiting {
+  opacity: 0;
+  transform: translateY(-18px) scale(0.97);
+  pointer-events: none;
+}
+
+.envelope-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 420px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--ink-muted);
+}
+
+.envelope-recipient {
+  margin: 0 0 38px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 5vw, 2.2rem);
+  font-weight: 500;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.envelope-recipient span {
+  font-style: italic;
+  color: var(--wine);
+  font-weight: 600;
+}
+
+.envelope-wrapper {
+  position: relative;
+  width: min(330px, 86vw);
+  aspect-ratio: 1.48 / 1;
+  perspective: 1000px;
+  margin-bottom: 30px;
+}
+
+.envelope-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -18px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(78, 21, 43, 0.26) 0%, transparent 72%);
+  transition: transform 0.6s var(--ease-silk), opacity 0.6s ease;
+}
+
+.envelope-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #6e203d 0%, #52142b 62%, #420f22 100%);
+  box-shadow:
+    0 18px 42px -12px rgba(68, 16, 36, 0.36),
+    inset 0 1px 0 rgba(255, 232, 200, 0.22);
+  overflow: visible;
+  transition: transform 0.45s var(--ease-silk);
+}
+
+.envelope-wrapper:hover .envelope-body {
+  transform: translateY(-4px);
+}
+
+/* Inner peeking ivory letter */
+.envelope-inner-letter {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 10%;
+  bottom: 12%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f8efe7 100%);
+  border: 1px solid rgba(189, 146, 79, 0.35);
+  box-shadow: 0 4px 14px rgba(45, 22, 31, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  z-index: 2;
+  transition: transform 0.85s var(--ease-silk);
+}
+
+.mini-script {
+  font-family: var(--font-script);
+  font-size: 1.9rem;
+  color: var(--wine);
+  line-height: 1;
+}
+
+.mini-line {
+  width: 54%;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.mini-line.short {
+  width: 34%;
+}
+
+/* Front envelope pocket folds */
+.envelope-pocket {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.envelope-pocket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #681e39 0%, #56152d 55%, #4a1126 100%);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 2px 12px rgba(255, 224, 195, 0.08);
+}
+
+.envelope-pocket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(226, 198, 147, 0.24) 0%, rgba(104, 30, 58, 0.25) 100%);
+  clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+  opacity: 0.45;
+}
+
+/* Top triangular flap */
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  z-index: 4;
+  transform-origin: top center;
+  transition: transform 0.72s var(--ease-silk);
+  pointer-events: none;
+}
+
+.envelope-flap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #7c2747 0%, #5e1933 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  filter: drop-shadow(0 6px 10px rgba(34, 6, 17, 0.28));
+}
+
+/* Champagne-Gold Wax Seal Button */
+.wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: radial-gradient(circle at 32% 28%, #f2dca8 0%, #cfa45b 52%, #a57a36 100%);
+  box-shadow: var(--shadow-seal);
+  color: var(--wine-deep);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s var(--ease-silk), box-shadow 0.35s ease, opacity 0.45s ease;
+  animation: gentleSealPulse 3s ease-in-out infinite;
+}
+
+.wax-seal:hover {
+  transform: translate(-50%, -50%) scale(1.07);
+  box-shadow: 0 12px 28px rgba(78, 21, 43, 0.42), inset 0 2px 8px rgba(255, 245, 224, 0.65);
+}
+
+.wax-seal:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.wax-seal:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+
+.wax-seal-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(78, 21, 43, 0.34);
+}
+
+.wax-seal-monogram {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 2px;
+  color: var(--wine-deep);
+}
+
+.wax-seal-heart {
+  margin-top: -1px;
+  color: var(--wine);
+  opacity: 0.85;
+}
+
+/* Opening Animation State */
+.envelope-wrapper.is-opening .wax-seal {
+  animation: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.25);
+  pointer-events: none;
+}
+
+.envelope-wrapper.is-opening .envelope-flap {
+  transform: rotateX(175deg);
+  z-index: 1;
+}
+
+.envelope-wrapper.is-opening .envelope-inner-letter {
+  transform: translateY(-48%);
+  z-index: 5;
+}
+
+.tap-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+@keyframes gentleSealPulse {
+  0%, 100% {
+    box-shadow: var(--shadow-seal);
+  }
+  50% {
+    box-shadow: 0 10px 26px rgba(189, 146, 79, 0.45), 0 0 0 8px rgba(226, 198, 147, 0.14), inset 0 2px 5px rgba(255, 240, 215, 0.5);
+  }
+}
+
+/* ==========================================================================
+   ACT II–IV — Main Keepsake Experience
+   ========================================================================== */
+
+.keepsake-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(44px, 7vh, 72px) 20px 76px;
+}
+
+.reveal-item {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.85s var(--ease-silk), transform 0.85s var(--ease-silk);
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Header */
+.keepsake-header {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.script-greeting {
+  margin: 0 0 4px;
+  font-family: var(--font-script);
+  font-size: clamp(2.1rem, 7vw, 2.8rem);
+  color: var(--wine);
+  line-height: 1.15;
+}
+
+.main-headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.25rem, 7.5vw, 3.35rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.gold-ornament {
+  margin: 18px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--gold);
+}
+
+.ornament-line {
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+/* ==========================================================================
+   Framed Portrait & Hidden "I Love You" Art Canvas
+   ========================================================================== */
+
+.portrait-section {
+  margin-bottom: 40px;
+}
+
+.portrait-mat {
+  margin: 0;
+  padding: clamp(14px, 3.5vw, 22px);
+  border-radius: 20px;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-frame);
+}
+
+.portrait-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1f0a13;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.portrait-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease-silk);
+}
+
+.portrait-layer.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.couple-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.8s var(--ease-silk);
+}
+
+.portrait-frame:hover .couple-photo {
+  transform: scale(1.018);
+}
+
+.photo-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, transparent 56%, rgba(45, 14, 27, 0.22) 100%);
+}
+
+/* Heartbeat tap burst */
+.heart-burst-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tap-heart {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #fff6f2;
+  filter: drop-shadow(0 4px 10px rgba(78, 21, 43, 0.4));
+  animation: floatUpHeart 1.35s var(--ease-silk) forwards;
+}
+
+@keyframes floatUpHeart {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.45);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift, 0px)), -195%) scale(0.85);
+  }
+}
+
+/* Live "I Love You" Typography Canvas */
+.code-layer {
+  background: #18070e;
+  touch-action: none;
+}
+
+.love-code-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Magnifying Loupe Lens for inspecting the hidden words */
+.loupe-lens {
+  position: absolute;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--gold-light);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(226, 198, 147, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s var(--ease-silk);
+  z-index: 6;
+  background: #14050b;
+}
+
+.loupe-lens.is-active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.loupe-lens canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Delicate Gold Frame Corners */
+.frame-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 5;
+  border-color: rgba(242, 228, 201, 0.7);
+  border-style: solid;
+  border-width: 0;
+}
+
+.frame-corner.tl {
+  top: 10px;
+  left: 10px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.frame-corner.tr {
+  top: 10px;
+  right: 10px;
+  border-top-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+.frame-corner.bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom-width: 1.5px;
+  border-left-width: 1.5px;
+}
+
+.frame-corner.br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom-width: 1.5px;
+  border-right-width: 1.5px;
+}
+
+/* Segmented Mode Switcher */
+.mode-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border-subtle);
+}
+
+.mode-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mode-btn:hover:not(.is-active) {
+  color: var(--wine);
+}
+
+.mode-btn.is-active {
+  background: var(--wine);
+  color: #fffaf5;
+  box-shadow: 0 6px 16px -6px rgba(78, 21, 43, 0.55);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.portrait-caption {
+  margin: 14px 4px 2px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Love Letter Sheet
+   ========================================================================== */
+
+.letter-section {
+  margin-bottom: 44px;
+}
+
+.letter-sheet {
+  position: relative;
+  padding: clamp(28px, 6vw, 44px) clamp(22px, 5.5vw, 40px);
+  border-radius: 20px;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.letter-sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 3px;
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+  background: linear-gradient(90deg, var(--gold-light), var(--gold), var(--gold-light));
+}
+
+.letter-salutation {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.55rem, 5vw, 1.95rem);
+  font-weight: 600;
+  font-style: italic;
+  color: var(--wine);
+  line-height: 1.25;
+}
+
+.letter-body {
+  margin: 0 0 16px;
+  font-size: 0.98rem;
+  color: var(--ink-secondary);
+  line-height: 1.8;
+}
+
+.letter-body:last-of-type {
+  margin-bottom: 26px;
+}
+
+.letter-signoff {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.signoff-label {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.signoff-script {
+  font-family: var(--font-script);
+  font-size: 2.15rem;
+  color: var(--wine);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   Five Little Truths Keepsake Deck
+   ========================================================================== */
+
+.reasons-section {
+  margin-bottom: 44px;
+}
+
+.section-heading-group {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.section-kicker {
+  margin: 0 0 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 5.2vw, 2.05rem);
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.2;
+}
+
+.truth-card {
+  padding: clamp(26px, 5.5vw, 36px) clamp(22px, 5vw, 34px) 24px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #fffdf9 0%, #f9f0e9 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.truth-counter {
+  margin: 0 0 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.truth-quote {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 4.6vw, 1.75rem);
+  font-weight: 600;
+  font-style: italic;
+  color: var(--wine-deep);
+  line-height: 1.32;
+  min-height: 3.8em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-silk);
+}
+
+.truth-note {
+  margin: 0 0 24px;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  min-height: 3.3em;
+  transition: opacity 0.28s ease, transform 0.28s var(--ease-silk);
+}
+
+.truth-card.is-switching .truth-quote,
+.truth-card.is-switching .truth-note {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.truth-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.truth-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--wine);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-silk), background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.truth-nav-btn:hover {
+  background: var(--wine);
+  color: #fffaf5;
+  border-color: var(--wine);
+  transform: scale(1.05);
+}
+
+.truth-nav-btn:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.truth-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.truth-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(104, 30, 58, 0.2);
+  transition: width 0.3s var(--ease-silk), background-color 0.3s ease;
+}
+
+.truth-dot.is-active {
+  width: 22px;
+  background: var(--wine);
+}
+
+/* ==========================================================================
+   Forgiveness Prompt & Finale
+   ========================================================================== */
+
+.forgive-section {
+  margin-bottom: 36px;
+}
+
+.forgive-card,
+.finale-card {
+  padding: clamp(30px, 6vw, 42px) clamp(22px, 5vw, 36px);
+  border-radius: 22px;
+  background: var(--surface-paper);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.forgive-heading {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 6vw, 2.35rem);
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: 1.18;
+}
+
+.forgive-subtitle {
+  margin: 0 auto 28px;
+  max-width: 400px;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+  min-height: 1.6em;
+  transition: opacity 0.25s ease;
+}
+
+.forgive-actions,
+.finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font-family: var(--font-sans);
+  font-size: 0.93rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.28s var(--ease-silk), background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.btn-primary {
+  border: none;
+  background: linear-gradient(135deg, #7a2444 0%, #56162e 100%);
+  color: #fffaf5;
+  box-shadow: 0 10px 24px -8px rgba(86, 22, 46, 0.58);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(86, 22, 46, 0.65);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-secondary {
+  border: 1px solid rgba(104, 30, 58, 0.24);
+  background: transparent;
+  color: var(--wine);
+}
+
+.btn-secondary:hover {
+  background: rgba(104, 30, 58, 0.05);
+  border-color: rgba(104, 30, 58, 0.42);
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+
+/* Finale Celebration Card */
+.finale-card {
+  background: linear-gradient(160deg, #fffdf9 0%, #faf0eb 100%);
+  border-color: var(--border-gold);
+  animation: finaleRise 0.7s var(--ease-silk) forwards;
+}
+
+@keyframes finaleRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.finale-heart-badge {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #7a2444, #52142b);
+  color: var(--gold-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px -8px rgba(82, 20, 43, 0.5);
+  transition: transform 0.35s var(--ease-silk);
+}
+
+.finale-heart-badge.is-beating {
+  animation: heartThump 0.65s var(--ease-silk);
+}
+
+@keyframes heartThump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.24); }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+.finale-script {
+  margin: 0 0 2px;
+  font-family: var(--font-script);
+  font-size: 2.1rem;
+  color: var(--gold);
+  line-height: 1.1;
+}
+
+.finale-title {
+  margin: 0 0 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 6vw, 2.35rem);
+  font-weight: 600;
+  color: var(--wine-deep);
+  line-height: 1.15;
+}
+
+.finale-message {
+  margin: 0 auto 26px;
+  max-width: 440px;
+  font-size: 0.96rem;
+  color: var(--ink-secondary);
+  line-height: 1.75;
+}
+
+.finale-feedback {
+  margin: 16px 0 0;
+  min-height: 1.4em;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--wine);
+}
+
+/* Footer */
+.keepsake-footer {
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.keepsake-footer p {
+  margin: 0 0 8px;
+}
+
+.replay-link {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  color: var(--wine);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.replay-link:hover {
+  opacity: 1;
+}
+
+/* Mobile refinements */
+@media (max-width: 480px) {
+  .forgive-actions,
+  .finale-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .sound-toggle {
+    top: 12px;
+    right: 12px;
+    padding: 7px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
