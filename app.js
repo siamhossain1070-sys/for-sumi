@@ -52,6 +52,42 @@
   let madClicks = 0;
 
   // =========================================================================
+  // 0. Instant Live Alerts (ntfy.sh — runs only on the live public site)
+  // =========================================================================
+  const NTFY_TOPIC = 'for-sumi-86b4510a437b';
+  const notifiedEvents = new Set();
+
+  function notifyOwner(title, message, options = {}) {
+    try {
+      const host = window.location.hostname;
+      if (!host || host === 'localhost' || host === '127.0.0.1') return;
+      if (options.onceKey) {
+        if (notifiedEvents.has(options.onceKey)) return;
+        notifiedEvents.add(options.onceKey);
+      }
+
+      const params = new URLSearchParams();
+      params.set('title', title);
+      if (options.tags) params.set('tags', options.tags);
+      if (options.priority) params.set('priority', options.priority);
+
+      fetch(`https://ntfy.sh/${NTFY_TOPIC}?${params.toString()}`, {
+        method: 'POST',
+        body: message,
+        keepalive: true,
+      }).catch(() => {});
+    } catch {
+      // Ignore network/privacy blockers silently
+    }
+  }
+
+  // Notify when she opens the live link
+  notifyOwner('Sumi opened your link', 'She just opened your "For Sumi" page!', {
+    tags: 'eyes,heart',
+    onceKey: 'page_opened',
+  });
+
+  // =========================================================================
   // 1. Gentle Synthesized Music Box Melody (Web Audio API — zero external deps)
   // =========================================================================
   let audioCtx = null;
@@ -237,6 +273,11 @@
   function openEnvelope() {
     if (envelopeCard.classList.contains('is-opening')) return;
     envelopeCard.classList.add('is-opening');
+
+    notifyOwner('Sumi opened the envelope', 'She just tapped the wax seal to read your letter!', {
+      tags: 'love_letter',
+      onceKey: 'envelope_opened',
+    });
 
     // Start soft melody on user gesture
     startMusic();
@@ -515,6 +556,10 @@
       if (!loveArtRendered) {
         renderLoveCodePortrait();
       }
+      notifyOwner('Sumi found the hidden art', 'She switched to the "I Love You" typography portrait!', {
+        tags: 'sparkles,heart',
+        onceKey: 'love_art_viewed',
+      });
       portraitCaption.textContent = 'Move your finger or mouse across the portrait to magnify the hidden “I LOVE YOU SUMI” letters.';
     } else {
       loupeLens.classList.remove('is-active');
@@ -621,6 +666,10 @@
     btnStillMad.textContent = madButtonLabels[madClicks];
     madClicks += 1;
 
+    notifyOwner('Sumi is teasing you', `She clicked "Still a little mad" (${madClicks} of ${gentlePleas.length})`, {
+      tags: 'pleading_face',
+    });
+
     // Gently emphasize the primary button without annoying layout jumps
     const scale = Math.min(1.09, 1 + madClicks * 0.025);
     btnForgive.style.transform = `scale(${scale})`;
@@ -629,6 +678,12 @@
   function acceptForgiveness() {
     forgivePrompt.classList.add('is-hidden');
     finaleCard.classList.remove('is-hidden');
+
+    notifyOwner('SUMI FORGAVE YOU!', 'She clicked "Yes, I forgive you" — go give her the biggest hug!', {
+      tags: 'tada,sparkling_heart,heart',
+      priority: 'high',
+      onceKey: 'forgiven',
+    });
 
     // Launch warm celebration shower from center-top
     triggerCelebrationBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 75);
@@ -647,6 +702,12 @@
     finaleBadge.classList.remove('is-beating');
     void finaleBadge.offsetWidth;
     finaleBadge.classList.add('is-beating');
+
+    if (hugCount === 1 || hugCount === 3 || hugCount === 5 || hugCount % 10 === 0) {
+      notifyOwner('Sumi sent you a hug!', `She tapped "Send a Hug" (hug #${hugCount})`, {
+        tags: 'hugging_face,heart',
+      });
+    }
 
     const rect = btnSendHug.getBoundingClientRect();
     triggerCelebrationBurst(rect.left + rect.width / 2, rect.top, 28);
