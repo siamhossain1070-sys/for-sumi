@@ -88,75 +88,236 @@
   });
 
   // =========================================================================
-  // 1. Gentle Synthesized Music Box Melody (Web Audio API — zero external deps)
+  // 1. Romantic Soft Felt Piano & Warm Pad Soundtrack (Web Audio API)
   // =========================================================================
   let audioCtx = null;
+  let masterGain = null;
+  let reverbInput = null;
   let musicTimer = null;
   let isMusicPlaying = false;
-  let noteStep = 0;
+  let barIndex = 0;
 
-  // Warm romantic music-box arpeggio in F major (F4, A4, C5, E5, D5, Bb4, A4, G4)
-  const melodyFreqs = [
-    349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0,
-    349.23, 440.0, 523.25, 698.46, 659.25, 587.33, 523.25, 440.0,
-    466.16, 587.33, 698.46, 659.25, 523.25, 440.0, 392.0, 349.23,
+  // Pitch table (Hz) in F Major for our 8-bar romantic piano ballad
+  const NOTE = {
+    G2: 98.0, A2: 110.0, Bb2: 116.54, C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61,
+    G3: 196.0, A3: 220.0, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23,
+    G4: 392.0, A4: 440.0, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46,
+    G5: 783.99, A5: 880.0, Bb5: 932.33,
+  };
+
+  // 8-bar emotional progression: Fmaj7 -> Dm9 -> Bbmaj7 -> C9sus4 -> Fmaj7 -> Am7/Dm7 -> Gm7 -> C7sus4
+  // Each bar = 4 beats (~3.6s at 66.7 BPM). Events: [beatOffset, freq, durationBeats, velocity]
+  const BALLAD_BARS = [
+    {
+      pad: [NOTE.F3, NOTE.A3, NOTE.C4, NOTE.E4],
+      left: [[0, NOTE.F3, 3.8, 0.52], [0.5, NOTE.C4, 3.2, 0.36], [1.0, NOTE.E4, 2.8, 0.32], [1.5, NOTE.A4, 2.3, 0.3], [2.5, NOTE.C4, 1.5, 0.28], [3.0, NOTE.E4, 1.2, 0.26]],
+      right: [[0.0, NOTE.A5, 1.8, 0.55], [1.5, NOTE.G5, 0.8, 0.48], [2.0, NOTE.F5, 1.2, 0.5], [3.0, NOTE.E5, 1.1, 0.44]],
+    },
+    {
+      pad: [NOTE.D3, NOTE.A3, NOTE.E4, NOTE.F4],
+      left: [[0, NOTE.D3, 3.8, 0.52], [0.5, NOTE.A3, 3.2, 0.36], [1.0, NOTE.E4, 2.8, 0.34], [1.5, NOTE.F4, 2.3, 0.32], [2.5, NOTE.A3, 1.5, 0.28], [3.0, NOTE.E4, 1.2, 0.26]],
+      right: [[0.0, NOTE.E5, 1.6, 0.52], [1.5, NOTE.D5, 1.0, 0.48], [2.5, NOTE.C5, 1.0, 0.46], [3.25, NOTE.A4, 1.0, 0.4]],
+    },
+    {
+      pad: [NOTE.Bb2, NOTE.F3, NOTE.A3, NOTE.D4],
+      left: [[0, NOTE.Bb2, 3.8, 0.5], [0.5, NOTE.F3, 3.2, 0.36], [1.0, NOTE.A3, 2.8, 0.34], [1.5, NOTE.D4, 2.3, 0.34], [2.5, NOTE.F3, 1.5, 0.28], [3.0, NOTE.A3, 1.2, 0.28]],
+      right: [[0.0, NOTE.D5, 1.5, 0.54], [1.5, NOTE.C5, 0.75, 0.48], [2.0, NOTE.Bb4, 1.0, 0.46], [3.0, NOTE.A4, 0.65, 0.44], [3.5, NOTE.G4, 0.7, 0.42]],
+    },
+    {
+      pad: [NOTE.C3, NOTE.G3, NOTE.Bb3, NOTE.D4],
+      left: [[0, NOTE.C3, 3.8, 0.5], [0.5, NOTE.G3, 3.2, 0.36], [1.0, NOTE.D4, 2.6, 0.34], [2.0, NOTE.C4, 2.0, 0.32], [2.5, NOTE.E4, 1.6, 0.34], [3.0, NOTE.G4, 1.2, 0.3]],
+      right: [[0.0, NOTE.A4, 1.4, 0.48], [1.25, NOTE.G4, 1.6, 0.46], [3.0, NOTE.C5, 1.2, 0.5]],
+    },
+    {
+      pad: [NOTE.F3, NOTE.A3, NOTE.C4, NOTE.E4],
+      left: [[0, NOTE.F3, 3.8, 0.54], [0.5, NOTE.C4, 3.2, 0.38], [1.0, NOTE.A4, 2.8, 0.34], [1.5, NOTE.E4, 2.3, 0.3], [2.5, NOTE.C4, 1.5, 0.3], [3.0, NOTE.A4, 1.2, 0.28]],
+      right: [[0.0, NOTE.A5, 1.2, 0.58], [1.0, NOTE.Bb5, 0.85, 0.54], [1.75, NOTE.A5, 0.9, 0.52], [2.5, NOTE.G5, 0.85, 0.48], [3.25, NOTE.F5, 1.0, 0.48]],
+    },
+    {
+      pad: [NOTE.A2, NOTE.E3, NOTE.C4, NOTE.D4],
+      left: [[0, NOTE.A2, 2.0, 0.48], [0.5, NOTE.E3, 1.8, 0.34], [1.0, NOTE.C4, 1.5, 0.32], [2.0, NOTE.D3, 2.0, 0.5], [2.5, NOTE.A3, 1.6, 0.34], [3.0, NOTE.F4, 1.2, 0.32]],
+      right: [[0.0, NOTE.E5, 1.4, 0.52], [1.25, NOTE.G5, 0.9, 0.5], [2.0, NOTE.F5, 1.2, 0.52], [3.0, NOTE.D5, 1.1, 0.46]],
+    },
+    {
+      pad: [NOTE.G2, NOTE.D3, NOTE.Bb3, NOTE.F4],
+      left: [[0, NOTE.G2, 3.8, 0.5], [0.5, NOTE.D3, 3.2, 0.36], [1.0, NOTE.Bb3, 2.8, 0.34], [1.5, NOTE.F4, 2.3, 0.32], [2.5, NOTE.D4, 1.5, 0.3], [3.0, NOTE.Bb3, 1.2, 0.28]],
+      right: [[0.0, NOTE.D5, 1.1, 0.52], [1.0, NOTE.F5, 1.1, 0.54], [2.0, NOTE.E5, 0.8, 0.48], [2.75, NOTE.D5, 0.7, 0.46], [3.35, NOTE.C5, 0.9, 0.44]],
+    },
+    {
+      pad: [NOTE.C3, NOTE.G3, NOTE.C4, NOTE.E4],
+      left: [[0, NOTE.C3, 3.8, 0.5], [0.5, NOTE.G3, 3.2, 0.36], [1.0, NOTE.C4, 2.8, 0.34], [1.5, NOTE.F4, 1.2, 0.32], [2.5, NOTE.E4, 1.6, 0.32], [3.25, NOTE.G3, 1.0, 0.28]],
+      right: [[0.0, NOTE.D5, 1.0, 0.5], [1.0, NOTE.C5, 1.2, 0.48], [2.25, NOTE.Bb4, 0.7, 0.44], [2.85, NOTE.A4, 0.65, 0.42], [3.4, NOTE.G4, 0.85, 0.4]],
+    },
   ];
 
-  function playMusicBoxNote(freq) {
-    if (!audioCtx || audioCtx.state !== 'running') return;
-    const now = audioCtx.currentTime;
+  function ensureAudioGraph() {
+    if (audioCtx) return true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+    audioCtx = new AudioContextClass();
 
-    const osc = audioCtx.createOscillator();
-    const overtone = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const overGain = audioCtx.createGain();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
+    // Gentle warm room reverb using dual damped feedback delays
+    const masterFilter = audioCtx.createBiquadFilter();
+    masterFilter.type = 'lowpass';
+    masterFilter.frequency.setValueAtTime(2800, audioCtx.currentTime);
 
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
+    const dryGain = audioCtx.createGain();
+    dryGain.gain.setValueAtTime(0.76, audioCtx.currentTime);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.032, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.setValueAtTime(0.32, audioCtx.currentTime);
 
-    overGain.gain.setValueAtTime(0.0001, now);
-    overGain.gain.exponentialRampToValueAtTime(0.006, now + 0.03);
-    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    const delay1 = audioCtx.createDelay(1.0);
+    delay1.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
+    const delay2 = audioCtx.createDelay(1.0);
+    delay2.delayTime.setValueAtTime(0.41, audioCtx.currentTime);
 
-    osc.connect(gain);
-    overtone.connect(overGain);
-    gain.connect(audioCtx.destination);
-    overGain.connect(audioCtx.destination);
+    const damp = audioCtx.createBiquadFilter();
+    damp.type = 'lowpass';
+    damp.frequency.setValueAtTime(1450, audioCtx.currentTime);
 
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + 1.9);
-    overtone.stop(now + 1.0);
+    const fb = audioCtx.createGain();
+    fb.gain.setValueAtTime(0.28, audioCtx.currentTime);
+
+    reverbInput = audioCtx.createGain();
+    reverbInput.gain.setValueAtTime(1.0, audioCtx.currentTime);
+
+    reverbInput.connect(dryGain);
+    dryGain.connect(masterFilter);
+
+    reverbInput.connect(delay1);
+    delay1.connect(damp);
+    damp.connect(delay2);
+    delay2.connect(wetGain);
+    delay2.connect(fb);
+    fb.connect(delay1);
+    wetGain.connect(masterFilter);
+
+    masterFilter.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+    return true;
+  }
+
+  function playFeltPianoNote(freq, startTime, durationSec, velocity) {
+    if (!audioCtx || !reverbInput) return;
+
+    const noteFilter = audioCtx.createBiquadFilter();
+    noteFilter.type = 'lowpass';
+    noteFilter.frequency.setValueAtTime(Math.min(4200, freq * 5.2), startTime);
+    noteFilter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.7), startTime + Math.min(1.6, durationSec));
+
+    const env = audioCtx.createGain();
+    const peak = 0.2 * velocity;
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peak, startTime + 0.022);
+    env.gain.exponentialRampToValueAtTime(peak * 0.42, startTime + 0.36);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec + 0.55);
+
+    const oscBody = audioCtx.createOscillator();
+    oscBody.type = 'triangle';
+    oscBody.frequency.setValueAtTime(freq, startTime);
+
+    const oscWarm = audioCtx.createOscillator();
+    oscWarm.type = 'sine';
+    oscWarm.frequency.setValueAtTime(freq * 1.0014, startTime);
+
+    const oscHarm = audioCtx.createOscillator();
+    oscHarm.type = 'sine';
+    oscHarm.frequency.setValueAtTime(freq * 2, startTime);
+
+    const harmGain = audioCtx.createGain();
+    harmGain.gain.setValueAtTime(0.22, startTime);
+    harmGain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(0.85, durationSec * 0.6));
+
+    oscBody.connect(noteFilter);
+    oscWarm.connect(noteFilter);
+    oscHarm.connect(harmGain);
+    harmGain.connect(noteFilter);
+
+    noteFilter.connect(env);
+    env.connect(reverbInput);
+
+    const stopAt = startTime + durationSec + 0.62;
+    oscBody.start(startTime);
+    oscWarm.start(startTime);
+    oscHarm.start(startTime);
+    oscBody.stop(stopAt);
+    oscWarm.stop(stopAt);
+    oscHarm.stop(stopAt);
+  }
+
+  function playWarmPadChord(freqs, startTime, durationSec) {
+    if (!audioCtx || !reverbInput) return;
+
+    const padEnv = audioCtx.createGain();
+    padEnv.gain.setValueAtTime(0.0001, startTime);
+    padEnv.gain.linearRampToValueAtTime(0.055, startTime + 1.1);
+    padEnv.gain.setValueAtTime(0.05, startTime + Math.max(1.2, durationSec - 0.8));
+    padEnv.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec + 0.9);
+
+    const padFilter = audioCtx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.setValueAtTime(950, startTime);
+
+    padFilter.connect(padEnv);
+    padEnv.connect(reverbInput);
+
+    freqs.forEach((f, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f * (1 + (i % 2 === 0 ? 0.0012 : -0.0012)), startTime);
+      osc.connect(padFilter);
+      osc.start(startTime);
+      osc.stop(startTime + durationSec + 0.95);
+    });
+  }
+
+  function scheduleNextBar() {
+    if (!isMusicPlaying || !audioCtx) return;
+
+    const beatSec = 0.92; // ~65 BPM slow, intimate ballad tempo
+    const barSec = beatSec * 4;
+    const now = audioCtx.currentTime + 0.05;
+    const bar = BALLAD_BARS[barIndex % BALLAD_BARS.length];
+
+    playWarmPadChord(bar.pad, now, barSec);
+
+    bar.left.forEach(([beat, freq, durBeats, vel]) => {
+      playFeltPianoNote(freq, now + beat * beatSec, durBeats * beatSec, vel);
+    });
+
+    bar.right.forEach(([beat, freq, durBeats, vel]) => {
+      playFeltPianoNote(freq, now + beat * beatSec, durBeats * beatSec, vel);
+    });
+
+    barIndex += 1;
+    musicTimer = window.setTimeout(scheduleNextBar, barSec * 1000);
   }
 
   function startMusic() {
     try {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (!ensureAudioGraph()) return;
       if (isMusicPlaying) return;
       isMusicPlaying = true;
       updateSoundButton();
 
-      const tick = () => {
-        if (!isMusicPlaying) return;
-        playMusicBoxNote(melodyFreqs[noteStep % melodyFreqs.length]);
-        noteStep += 1;
-        musicTimer = window.setTimeout(tick, 720);
+      const begin = () => {
+        if (!isMusicPlaying || !audioCtx || !masterGain) return;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.linearRampToValueAtTime(0.75, now + 0.7);
+        scheduleNextBar();
       };
-      tick();
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(begin).catch(() => {});
+      } else {
+        begin();
+      }
     } catch {
       // Audio playback blocked or unavailable; fail silently
     }
@@ -168,13 +329,19 @@
       clearTimeout(musicTimer);
       musicTimer = null;
     }
+    if (audioCtx && masterGain) {
+      const now = audioCtx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+    }
     updateSoundButton();
   }
 
   function updateSoundButton() {
     soundToggle.setAttribute('aria-pressed', String(isMusicPlaying));
     soundToggle.classList.toggle('is-muted', !isMusicPlaying);
-    soundLabel.textContent = isMusicPlaying ? 'Melody On' : 'Melody Off';
+    soundLabel.textContent = isMusicPlaying ? 'Music On' : 'Music Off';
   }
 
   soundToggle.addEventListener('click', () => {
