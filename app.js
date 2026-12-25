@@ -8,8 +8,6 @@
   const envelopeCard = document.getElementById('envelopeCard');
   const openEnvelopeBtn = document.getElementById('openEnvelopeBtn');
   const keepsakeStage = document.getElementById('keepsakeStage');
-  const soundToggle = document.getElementById('soundToggle');
-  const soundLabel = document.getElementById('soundLabel');
 
   const portraitFrame = document.getElementById('portraitFrame');
   const photoLayer = document.getElementById('photoLayer');
@@ -302,7 +300,6 @@
       if (!ensureAudioGraph()) return;
       if (isMusicPlaying) return;
       isMusicPlaying = true;
-      updateSoundButton();
 
       const begin = () => {
         if (!isMusicPlaying || !audioCtx || !masterGain) return;
@@ -322,35 +319,6 @@
       // Audio playback blocked or unavailable; fail silently
     }
   }
-
-  function stopMusic() {
-    isMusicPlaying = false;
-    if (musicTimer) {
-      clearTimeout(musicTimer);
-      musicTimer = null;
-    }
-    if (audioCtx && masterGain) {
-      const now = audioCtx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
-    }
-    updateSoundButton();
-  }
-
-  function updateSoundButton() {
-    soundToggle.setAttribute('aria-pressed', String(isMusicPlaying));
-    soundToggle.classList.toggle('is-muted', !isMusicPlaying);
-    soundLabel.textContent = isMusicPlaying ? 'Music On' : 'Music Off';
-  }
-
-  soundToggle.addEventListener('click', () => {
-    if (isMusicPlaying) {
-      stopMusic();
-    } else {
-      startMusic();
-    }
-  });
 
   // =========================================================================
   // 2. Ambient Floating Petals & Warm Champagne Dust Canvas
@@ -446,9 +414,8 @@
       onceKey: 'envelope_opened',
     });
 
-    // Start soft melody on user gesture
+    // Start soft romantic piano on user gesture
     startMusic();
-    soundToggle.classList.remove('is-hidden');
 
     // Soft champagne sparkle burst on wax seal break
     const rect = openEnvelopeBtn.getBoundingClientRect();

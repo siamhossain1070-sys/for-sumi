@@ -98,53 +98,6 @@ body::before {
   z-index: 50;
 }
 
-/* Sound Toggle Pill */
-.sound-toggle {
-  position: fixed;
-  top: max(16px, env(safe-area-inset-top));
-  right: 16px;
-  z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
-  background: rgba(255, 253, 249, 0.86);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--wine);
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 6px 18px -8px rgba(78, 21, 43, 0.22);
-  transition: transform 0.25s var(--ease-silk), background-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.sound-toggle:hover {
-  background: #ffffff;
-  transform: translateY(-1px);
-}
-
-.sound-toggle:focus-visible {
-  outline: 2px solid var(--wine);
-  outline-offset: 2px;
-}
-
-.sound-toggle .sound-icon-off {
-  display: none;
-}
-
-.sound-toggle.is-muted .sound-icon-on {
-  display: none;
-}
-
-.sound-toggle.is-muted .sound-icon-off {
-  display: block;
-}
-
 /* ==========================================================================
    ACT I — Sealed Keepsake Envelope
    ========================================================================== */
